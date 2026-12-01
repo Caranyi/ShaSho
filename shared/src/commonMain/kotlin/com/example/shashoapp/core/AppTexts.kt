@@ -82,7 +82,7 @@ data class Texts(
 
     // para Notificación
     val notifTitulo: String,
-    val notifMensaje: String,
+    val notifMensajes: List<String>,
 
     // para errores
     val errorNombreListaVacio: String,
@@ -186,7 +186,14 @@ object TextosApp {
         cerrarSesion = "Cerrar sesión",
 
         notifTitulo = "ShaSho",
-        notifMensaje = "¡Vuelve que tus listas se sienten solas!",
+        notifMensajes = listOf(
+            "¡Vuelve que tus listas se sienten solas!",
+            "¿Seguro que no te falta nada por apuntar en la lista?",
+            "Tus compras y tareas te están echando de menos.",
+            "Échale un vistazo a tus listas antes de pasar por caja.",
+            "¿Todo listo en el carrito o queda algo pendiente?",
+            "Tus listas compartidas siguen esperando tu próxima jugada."
+        ),
 
         errorNombreListaVacio = "El nombre no puede estar en blanco",
         errorUsuarioNoEncontrado = "Usuario no encontrado",
@@ -286,7 +293,14 @@ object TextosApp {
         cerrarSesion = "Log out",
 
         notifTitulo = "ShaSho",
-        notifMensaje = "Come back, your lists feel lonely!",
+        notifMensajes = listOf(
+            "Come back, your lists are feeling lonely!",
+            "Are you sure you didn't forget anything on your list?",
+            "Your groceries and tasks are missing you.",
+            "Check your lists before heading to checkout.",
+            "All set with your cart, or is something still pending?",
+            "Your shared lists are waiting for your next move."
+        ),
 
         errorNombreListaVacio = "Name cannot be blank",
         errorUsuarioNoEncontrado = "User not found",

@@ -19,6 +19,9 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.util.concurrent.TimeUnit
 import android.Manifest
+import com.example.shashoapp.core.AppPreferences
+import com.example.shashoapp.core.EstadoConexion
+import com.example.shashoapp.core.SesionUsuario
 
 
 const val EXTRA_TO_SCREEN = "toScreen"
@@ -51,6 +54,13 @@ class NotificationWorker(appContext: Context, workerParameters: WorkerParameters
     : CoroutineWorker(appContext, workerParameters) {
 
     override suspend fun doWork(): Result {
+        val notificacionesActivas = AppPreferences.notificacionesActivas.value
+        val online = EstadoConexion.getConexion()
+        val idUsuario = SesionUsuario.getIdUsuario() ?: -1
+
+        if (!notificacionesActivas || !online || idUsuario <= 0){
+            return Result.success()
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
                 applicationContext,
