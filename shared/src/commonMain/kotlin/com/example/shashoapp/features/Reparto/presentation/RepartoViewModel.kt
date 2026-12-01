@@ -40,9 +40,14 @@ class RepartoViewModel(
 
     private fun cargarReparto(){
         viewModelScope.launch {
-
+            _state.update {it.copy(isLoading = true)}
             val listaParticipantes = getRepartoUseCase(listaId)
-            _state.update {it.copy(participantes = listaParticipantes)}
+            _state.update {
+                it.copy(
+                    participantes = listaParticipantes,
+                    isLoading = false
+                )
+            }
         }
 
     }

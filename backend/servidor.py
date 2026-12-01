@@ -68,7 +68,8 @@ def buscar_listas_usuario(id_usuario):
     try:
         with con.cursor() as cur:
             cur.execute(
-                "SELECT l.id, l.nombre, l.id_creador, l.cantidad_productos, l.compartida, l.tipo, l.imagen "
+                "SELECT l.id, l.nombre, l.id_creador, l.cantidad_productos, l.compartida, l.tipo, l.imagen, "
+                "ARRAY(SELECT ulu.id_usuario FROM union_lista_usuario ulu WHERE ulu.id_lista = l.id ORDER BY ulu.id_usuario) "
                 "FROM lista l "
                 "JOIN union_lista_usuario u ON u.id_lista = l.id "
                 "WHERE u.id_usuario = %s "
@@ -88,6 +89,7 @@ def buscar_listas_usuario(id_usuario):
             "compartida": fila[4],
             "tipo": fila[5],
             "imagen": fila[6] or "",
+            "idsUsuarios": list(fila[7]) if fila[7] else [],
         }
         for fila in filas
     ]

@@ -61,6 +61,7 @@ data class Texts(
     val correo: String,
     val eliminarProductoTitulo: String,
     val anterior: String,
+    val precioTotal: String,
 
     // para Reparto
     val repartoTitulo: String,
@@ -153,7 +154,7 @@ object TextosApp {
         eliminarTareaTitulo = "Eliminar tarea",
 
         listaCabecera = "LISTA",
-        anadirPersona = "+ Personas",
+        anadirPersona = "+ Miembros",
         listaVacia = "La lista está vacía.\nAñade un producto con +",
         anadirProducto = "Añadir producto",
         nombreProducto = "Nombre del producto",
@@ -167,6 +168,7 @@ object TextosApp {
         correo = "Correo",
         eliminarProductoTitulo = "Eliminar producto",
         anterior = "Anterior",
+        precioTotal = "Total",
 
         repartoTitulo = "REPARTO",
 
@@ -252,7 +254,7 @@ object TextosApp {
         eliminarTareaTitulo = "Delete task",
 
         listaCabecera = "LIST",
-        anadirPersona = "+ Person",
+        anadirPersona = "+ Member",
         listaVacia = "The list is empty.\nAdd a product with +",
         anadirProducto = "Add product",
         nombreProducto = "Product name",
@@ -266,6 +268,7 @@ object TextosApp {
         correo = "Email",
         eliminarProductoTitulo = "Delete product",
         anterior = "Back",
+        precioTotal = "Total",
 
         repartoTitulo = "SPLIT",
 

@@ -31,10 +31,9 @@ class GetRepartoUseCase(
 
         return participantes.map {
             participante ->
-            val total = productos.
-            filter {
-                it.isChecked && it.idUsuarioMark == participante.usuarioId
-            }.sumOf { it.precio * it.cantidad }
+            val total = productos
+                .filter { it.isChecked && it.idUsuarioMark == participante.usuarioId }
+                .sumOf { it.precio * it.cantidad }
 
             participante.copy(pagado = total)
         }

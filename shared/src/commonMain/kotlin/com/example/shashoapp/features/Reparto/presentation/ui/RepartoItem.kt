@@ -100,8 +100,9 @@ fun RepartoItem(
             Column(
                 horizontalAlignment = Alignment.End
             ) {
+                val textoPagado = if (participante.pagado == 0.0) "0.0€" else "${participante.pagado}€"
                 Text(
-                    text = "${participante.pagado} €",
+                    text = textoPagado,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface

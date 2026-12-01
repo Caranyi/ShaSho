@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -67,7 +68,6 @@ fun RepartoScreen(
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.background)
                 .fillMaxSize()
-                .padding(16.dp)
         ) {
             // SECCIÓN 2: TÍTULO DE LA LISTA Y PORCENTAJE POR REPARTIR
             Row(
@@ -95,32 +95,46 @@ fun RepartoScreen(
                 )
             }
 
-            // LISTA DE TARJETAS
-            Box(
+            // LISTA DE MIEMBROS DE LA LISTA
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    itemsIndexed(
-                        items = state.participantes,
-                        key = { i, participantes -> "${participantes.nombre}_$i" }
-                    ) { _, participante ->
-                        RepartoItem(
-                            participante = participante,
-                            onCardClick = {},
-                            onPorcentajeChanged = {}
-                        )
-                    }
-                    item {
-                        Spacer(modifier = Modifier.height(80.dp))
-                    }
+                itemsIndexed(
+                    items = state.participantes,
+                    key =  {i, participante -> "${participante.nombre}_$i"}
+                ) {_, participante ->
+                    RepartoItem(
+                        participante = participante,
+                        onCardClick = {},
+                        onPorcentajeChanged = {}
+                    )
                 }
+            }
+
+            HorizontalDivider(
+                thickness = 1.5.dp,
+                color = MaterialTheme.colorScheme.outline
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(top = 16.dp, bottom = 28.dp, start = 24.dp, end = 28.dp),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                val textoTotal = if (state.totalPagado == 0.0) "0.0€" else "${state.totalPagado}€"
+                Text(
+                    text = "${textos.precioTotal}: $textoTotal",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
         }
     }
