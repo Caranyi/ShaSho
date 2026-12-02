@@ -1,8 +1,8 @@
 package com.example.shashoapp.features.listaListas.data.model
 
-import com.example.shashoapp.features.auth.domain.model.Usuario
 import com.example.shashoapp.features.listaListas.domain.model.Lista
 import kotlinx.serialization.Serializable
+import kotlin.io.encoding.Base64
 
 @Serializable
 data class ListaDto(
@@ -10,9 +10,10 @@ data class ListaDto(
     val nombre: String,
     val idCreador: Int,
     val cantidadProductos: Int,
-    //si una lista es compartida (falso por defecto porque al crearla solo hay un user)
     val compartida: Boolean = false,
-    val idsUsuarios: List<Int> = emptyList()
+    val tipo: String = "productos",
+    val idsUsuarios: List<Int> = emptyList(),
+    val imagen: String = ""
 )
 
 fun ListaDto.toDomain(): Lista = Lista(
@@ -21,5 +22,14 @@ fun ListaDto.toDomain(): Lista = Lista(
     id_creador = idCreador,
     cantidadProductos = cantidadProductos,
     compartida = compartida,
-    ids_usuarios = idsUsuarios.toIntArray()
-)
+    tipo = tipo,
+    ids_usuarios = idsUsuarios.toIntArray(),
+    imagenBytes = if (imagen.isBlank()) {
+        null //si no se añade ninguna imagen
+    } else {
+        runCatching { Base64.decode(imagen) }
+            .onFailure { error ->
+                println("Error decodificando la imagen: ${error.message}")
+            }
+            .getOrNull()
+    })

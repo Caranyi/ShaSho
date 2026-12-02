@@ -1,7 +1,7 @@
 package com.example.shashoapp.features.listaProductos.presentation.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,7 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -32,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shashoapp.core.AppPreferences
 import com.example.shashoapp.core.TextosApp
+import com.example.shashoapp.core.aImageBitmap
 import com.example.shashoapp.features.listaProductos.domain.model.Producto
 
 @Composable
@@ -40,9 +45,9 @@ fun ProductoItem(
     onCardClick: () -> Unit,
     modifier: Modifier = Modifier,
     borderWith: Dp = 1.dp,
-    borderColor: Color = Color.Black,
+    borderColor: Color = MaterialTheme.colorScheme.outline,
     elevation: Dp = 4.dp,
-    containerColor: Color = Color.White,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
     showCheckBox: Boolean = false,
     onCheckedChange: ((Boolean) -> Unit)? = null,
     ensenyaCantidad: Boolean = true,
@@ -53,8 +58,12 @@ fun ProductoItem(
     val idioma by AppPreferences.idioma.collectAsStateWithLifecycle()
     val textos = TextosApp.get(idioma)
 
-    var muestraDialogoConfirmacionEliminar by remember{
+    var muestraDialogoConfirmacionEliminar by remember {
         mutableStateOf(false)
+    }
+
+    val bitmapProducto = remember(producto.imagenBytes) {
+        producto.imagenBytes?.aImageBitmap()
     }
 
     Card(
@@ -75,20 +84,34 @@ fun ProductoItem(
                     checked = producto.isChecked,
                     onCheckedChange = onCheckedChange,
                     colors = CheckboxDefaults.colors(
-                        checkedColor = Color(0xFF673AB7)
+                        checkedColor = MaterialTheme.colorScheme.primary
                     )
                 )
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            if (bitmapProducto != null) {
+                Image(
+                    bitmap = bitmapProducto,
+                    contentDescription = producto.nombre,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+            }
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = producto.nombre,
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
-                Text(text = producto.precioFormateado)
+                Text(
+                    text = producto.precioFormateado,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             if (ensenyaCantidad) {
@@ -97,7 +120,8 @@ fun ProductoItem(
                         Text(
                             "-",
                             fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
@@ -105,6 +129,7 @@ fun ProductoItem(
                         text = "${producto.dameCantidad}",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )
 
@@ -112,16 +137,17 @@ fun ProductoItem(
                         Text(
                             "+",
                             fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
             }
 
             IconButton(
-                onClick = {muestraDialogoConfirmacionEliminar = true},
+                onClick = { muestraDialogoConfirmacionEliminar = true },
                 modifier = Modifier.size(32.dp)
-            ){
+            ) {
                 Text(
                     text = "x",
                     color = Color.Red,
@@ -130,14 +156,13 @@ fun ProductoItem(
                 )
             }
 
-            if(muestraDialogoConfirmacionEliminar) {
+            if (muestraDialogoConfirmacionEliminar) {
                 AlertDialog(
-                    onDismissRequest = {  muestraDialogoConfirmacionEliminar = false},
-                    title = {Text(textos.eliminarProductoTitulo)},
+                    onDismissRequest = { muestraDialogoConfirmacionEliminar = false },
+                    title = { Text(textos.eliminarProductoTitulo) },
                     text = {
                         Text("${textos.quieresEliminar} ${producto.nombre}?")
                     },
-
                     confirmButton = {
                         TextButton(
                             onClick = {
@@ -148,10 +173,9 @@ fun ProductoItem(
                             Text(textos.eliminar, color = Color.Red)
                         }
                     },
-
                     dismissButton = {
                         TextButton(
-                            onClick = { muestraDialogoConfirmacionEliminar = false}
+                            onClick = { muestraDialogoConfirmacionEliminar = false }
                         ) {
                             Text(textos.cancelar)
                         }
@@ -159,7 +183,5 @@ fun ProductoItem(
                 )
             }
         }
-
-
     }
 }

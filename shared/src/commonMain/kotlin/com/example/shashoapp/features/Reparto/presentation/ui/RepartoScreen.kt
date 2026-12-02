@@ -1,9 +1,6 @@
 package com.example.shashoapp.features.Reparto.presentation.ui
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,39 +15,26 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.shashoapp.core.AppPreferences
+import com.example.shashoapp.core.TextosApp
 import com.example.shashoapp.features.Reparto.presentation.RepartoState
 import com.example.shashoapp.features.Reparto.presentation.RepartoViewModel
 import org.jetbrains.compose.resources.painterResource
 import shashoapp.shared.generated.resources.Res
 import shashoapp.shared.generated.resources.arrowLeft
-import shashoapp.shared.generated.resources.logoShaSho
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import com.example.shashoapp.core.AppPreferences
-import com.example.shashoapp.core.TextosApp
-import com.example.shashoapp.features.Reparto.domain.model.Participante
-import com.example.shashoapp.features.Reparto.presentation.RepartoAction
-import com.example.shashoapp.features.listaListas.presentation.ListasAction
-import com.example.shashoapp.features.listaListas.presentation.ui.ListaItem
-import kotlin.math.roundToInt
 
 @Composable
 fun RepartoScreenRoot(
@@ -58,7 +42,7 @@ fun RepartoScreenRoot(
     onVolver: () -> Unit,
     onHome: () -> Unit,
     modifier: Modifier = Modifier
-    ){
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     RepartoScreen(
@@ -75,19 +59,17 @@ fun RepartoScreen(
     onVolver: () -> Unit,
     onHome: () -> Unit,
     modifier: Modifier = Modifier
-){
+) {
     val idioma by AppPreferences.idioma.collectAsStateWithLifecycle()
     val textos = TextosApp.get(idioma)
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .background(Color.White)
+                .background(MaterialTheme.colorScheme.background)
                 .fillMaxSize()
-                .padding(16.dp)
         ) {
-
-            // SECCIÓN 2: TÍTULO DE LA LISTA Y PORCENTAJEPORREPARTIR
+            // SECCIÓN 2: TÍTULO DE LA LISTA Y PORCENTAJE POR REPARTIR
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -98,7 +80,7 @@ fun RepartoScreen(
                     Icon(
                         painter = painterResource(Res.drawable.arrowLeft),
                         contentDescription = textos.anterior,
-                        tint = Color.Black,
+                        tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -109,40 +91,51 @@ fun RepartoScreen(
                     text = textos.repartoTitulo,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.onBackground
                 )
             }
 
-
-
-            // LISTA DE TARJETAS
-            Box(
+            // LISTA DE MIEMBROS DE LA LISTA
+            LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .background(Color(0xFFF5F5F5))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    itemsIndexed(
-                        items = state.participantes,
-                        key = { i, participantes -> "${participantes.nombre}_$i"}
-                    ) { i, participante->
-                        RepartoItem(
-                            participante = participante,
-                            onCardClick = {},
-                            onPorcentajeChanged = {}
-                        )
-                    }
-                    item {
-                        Spacer(modifier = Modifier.height(80.dp))
-                    }
+                itemsIndexed(
+                    items = state.participantes,
+                    key =  {i, participante -> "${participante.nombre}_$i"}
+                ) {_, participante ->
+                    RepartoItem(
+                        participante = participante,
+                        onCardClick = {},
+                        onPorcentajeChanged = {}
+                    )
                 }
             }
-        }
 
+            HorizontalDivider(
+                thickness = 1.5.dp,
+                color = MaterialTheme.colorScheme.outline
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(top = 16.dp, bottom = 28.dp, start = 24.dp, end = 28.dp),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                val textoTotal = if (state.totalPagado == 0.0) "0.0€" else "${state.totalPagado}€"
+                Text(
+                    text = "${textos.precioTotal}: $textoTotal",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
     }
 }

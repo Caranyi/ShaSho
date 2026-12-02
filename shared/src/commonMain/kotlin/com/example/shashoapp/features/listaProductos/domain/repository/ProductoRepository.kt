@@ -8,12 +8,31 @@ interface ProductoRepository {
 
     suspend fun getProductosDeLista(idLista: Int): List<Producto>
 
-    suspend fun crearProducto(idLista: Int, nombre: String, tipo: String,
-                              cantidad: Int, precio: Double, tienda: String)
+    suspend fun crearProducto(
+        idLista: Int,
+        nombre: String,
+        tipo: String,
+        cantidad: Int,
+        precio: Double,
+        tienda: String,
+        imagenBytes: ByteArray? = null
+    )
 
-    suspend fun actualizaMarcado(idLista: Int, idProducto: Int, marcado: Boolean, idUsuarioMark: Int?)
+    suspend fun actualizaMarcado(
+        idLista: Int,
+        idProducto: Int,
+        marcado: Boolean,
+        idUsuarioMark: Int?
+    )
 
-    suspend fun actualizarCantidad(idLista: Int, idProducto: Int, nuevaCantidad: Int)
+    suspend fun actualizarCantidad(
+        idLista: Int,
+        idProducto: Int,
+        nuevaCantidad: Int
+    )
 
-    suspend fun eliminarProducto(idLista: Int, idProducto: Int)
+    suspend fun eliminarProducto(
+        idLista: Int,
+        idProducto: Int
+    )
 }

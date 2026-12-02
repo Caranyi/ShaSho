@@ -9,18 +9,15 @@ class CrearListaUseCase(
 ) {
     suspend operator fun invoke(
         nombre: String,
-        idCreador: Int?
-    ){
+        idCreador: Int?,
+        tipo: String,
+        imagenBytes: ByteArray? = null
+    ) {
         val textos = TextosApp.get(AppPreferences.idioma.value)
 
-        require(nombre.isNotBlank()){
-            textos.errorNombreListaVacio
-        }
+        require(nombre.isNotBlank()) { textos.errorNombreListaVacio }
+        requireNotNull(idCreador) { textos.errorUsuarioNoEncontrado }
 
-        requireNotNull(idCreador) {
-            textos.errorUsuarioNoEncontrado
-        }
-
-        repository.crearLista(nombre.trim(), idCreador)
+        repository.crearLista(nombre.trim(), idCreador, tipo, imagenBytes)
     }
 }

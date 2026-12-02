@@ -34,6 +34,16 @@ data class Texts(
     val eliminarListaTitulo: String,
     val quieresEliminar: String,
     val eliminar: String,
+    val tipo_lista_productos: String,
+    val tipo_lista_tareas: String,
+    val tipo_de_lista: String,
+
+    //para Tareas
+    val anadirTarea: String,
+    val nombreTarea: String,
+    val tareasVacias: String,
+    val eliminarTareaTitulo: String,
+
 
     // para Productos
     val listaCabecera: String,
@@ -51,6 +61,7 @@ data class Texts(
     val correo: String,
     val eliminarProductoTitulo: String,
     val anterior: String,
+    val precioTotal: String,
 
     // para Reparto
     val repartoTitulo: String,
@@ -59,6 +70,10 @@ data class Texts(
     val usuarioPrefix: String,
     val modoOnline: String,
     val modoOffline: String,
+    val modoOscuro: String,
+    val cambiarFotoPerfil: String,
+    val cambiarNombreUsuario: String,
+    val nuevoNombreUsuario: String,
     val notificaciones: String,
     val idiomaLabel: String,
     val espanol: String,
@@ -67,7 +82,7 @@ data class Texts(
 
     // para Notificación
     val notifTitulo: String,
-    val notifMensaje: String,
+    val notifMensajes: List<String>,
 
     // para errores
     val errorNombreListaVacio: String,
@@ -77,7 +92,25 @@ data class Texts(
     val errorCantidadMayorCero: String,
     val errorPrecioNegativo: String,
     val errorCamposLoginObligatorios: String,
-    val errorTodosCamposObligatorios: String
+    val errorTodosCamposObligatorios: String,
+    val errorNombreUsuarioVacio: String,
+    val errorActualizarNombre: String,
+    val errorUsuarioNoExisteCorreo: String,
+    val errorUsuarioYaEnLista: String,
+    val errorServidorCompartir: String,
+    val errorConexionServidor: String,
+    val errorListaNoValida: String,
+    val errorNombreTareaVacio: String,
+    val errorServidorValorInvalido: String,
+    val errorIniciarSesion: String,
+    val errorUsuarioClaveIncorrectos: String,
+    val errorCorreoYaRegistrado: String,
+    val errorCrearCuenta: String,
+
+    //para imagenes
+    val anadirImagenOpcional: String,
+    val cambiarImagen: String,
+    val quitarImagen: String
 )
 
 object TextosApp {
@@ -110,9 +143,18 @@ object TextosApp {
         eliminarListaTitulo = "Eliminar lista",
         quieresEliminar = "¿Quieres eliminar",
         eliminar = "Eliminar",
+        tipo_lista_productos =  "Productos",
+        tipo_lista_tareas = "Tareas",
+        tipo_de_lista = "Tipo de lista",
+
+
+        anadirTarea =  "Añadir tarea",
+        nombreTarea =  "Nombre de la tarea",
+        tareasVacias = "Todavía no hay tareas. Añade una con +",
+        eliminarTareaTitulo = "Eliminar tarea",
 
         listaCabecera = "LISTA",
-        anadirPersona = "+ Personas",
+        anadirPersona = "+ Miembros",
         listaVacia = "La lista está vacía.\nAñade un producto con +",
         anadirProducto = "Añadir producto",
         nombreProducto = "Nombre del producto",
@@ -126,12 +168,17 @@ object TextosApp {
         correo = "Correo",
         eliminarProductoTitulo = "Eliminar producto",
         anterior = "Anterior",
+        precioTotal = "Total",
 
         repartoTitulo = "REPARTO",
 
         usuarioPrefix = "Usuario #",
         modoOnline = "Modo en línea activado",
         modoOffline = "Modo sin conexión",
+        modoOscuro = "Modo oscuro",
+        cambiarFotoPerfil = "Cambiar foto",
+        cambiarNombreUsuario = "Cambiar nombre",
+        nuevoNombreUsuario = "Nuevo nombre de usuario",
         notificaciones = "Notificaciones",
         idiomaLabel = "Idioma",
         espanol = "Español",
@@ -139,7 +186,14 @@ object TextosApp {
         cerrarSesion = "Cerrar sesión",
 
         notifTitulo = "ShaSho",
-        notifMensaje = "¡Vuelve que tus listas se sienten solas!",
+        notifMensajes = listOf(
+            "¡Vuelve que tus listas se sienten solas!",
+            "¿Seguro que no te falta nada por apuntar en la lista?",
+            "Tus compras y tareas te están echando de menos.",
+            "Échale un vistazo a tus listas antes de pasar por caja.",
+            "¿Todo listo en el carrito o queda algo pendiente?",
+            "Tus listas compartidas siguen esperando tu próxima jugada."
+        ),
 
         errorNombreListaVacio = "El nombre no puede estar en blanco",
         errorUsuarioNoEncontrado = "Usuario no encontrado",
@@ -148,7 +202,24 @@ object TextosApp {
         errorCantidadMayorCero = "La cantidad debe ser mayor que 0",
         errorPrecioNegativo = "El precio no puede ser negativo",
         errorCamposLoginObligatorios = "El correo y la contraseña son obligatorios",
-        errorTodosCamposObligatorios = "Todos los campos son obligatorios"
+        errorTodosCamposObligatorios = "Todos los campos son obligatorios",
+        errorNombreUsuarioVacio = "El nombre de usuario no puede estar vacío",
+        errorActualizarNombre = "No se pudo actualizar el nombre de usuario",
+        errorUsuarioNoExisteCorreo = "No existe ningún usuario con ese correo",
+        errorUsuarioYaEnLista = "Ese usuario ya está en la lista",
+        errorServidorCompartir = "Error en el servidor al compartir la lista",
+        errorConexionServidor = "Error al conectar con el servidor",
+        errorListaNoValida = "La lista no es válida",
+        errorNombreTareaVacio = "El nombre de la tarea no puede estar vacío",
+        errorServidorValorInvalido = "El servidor no devuelve un valor válido",
+        errorIniciarSesion = "Error al iniciar sesión",
+        errorUsuarioClaveIncorrectos = "Correo o clave incorrectos",
+        errorCorreoYaRegistrado = "El correo ya está registrado",
+        errorCrearCuenta = "No se pudo crear la cuenta",
+
+        anadirImagenOpcional = "Añadir imagen (opcional)",
+        cambiarImagen = "Cambiar imagen",
+        quitarImagen = "Quitar"
     )
 
     private val en = Texts(
@@ -180,9 +251,17 @@ object TextosApp {
         eliminarListaTitulo = "Delete list",
         quieresEliminar = "Do you want to delete",
         eliminar = "Delete",
+        tipo_lista_productos =  "Products",
+        tipo_lista_tareas = "Tasks",
+        tipo_de_lista = "List type",
+
+        anadirTarea =  "Add task",
+        nombreTarea =  "Task name",
+        tareasVacias = "There are no tasks yet. Add one with +",
+        eliminarTareaTitulo = "Delete task",
 
         listaCabecera = "LIST",
-        anadirPersona = "+ Person",
+        anadirPersona = "+ Member",
         listaVacia = "The list is empty.\nAdd a product with +",
         anadirProducto = "Add product",
         nombreProducto = "Product name",
@@ -196,12 +275,17 @@ object TextosApp {
         correo = "Email",
         eliminarProductoTitulo = "Delete product",
         anterior = "Back",
+        precioTotal = "Total",
 
         repartoTitulo = "SPLIT",
 
         usuarioPrefix = "User #",
         modoOnline = "Online mode enabled",
         modoOffline = "Offline mode",
+        modoOscuro = "Dark mode",
+        cambiarFotoPerfil = "Change photo",
+        cambiarNombreUsuario = "Change name",
+        nuevoNombreUsuario = "New username",
         notificaciones = "Notifications",
         idiomaLabel = "Language",
         espanol = "Español",
@@ -209,7 +293,14 @@ object TextosApp {
         cerrarSesion = "Log out",
 
         notifTitulo = "ShaSho",
-        notifMensaje = "Come back, your lists feel lonely!",
+        notifMensajes = listOf(
+            "Come back, your lists are feeling lonely!",
+            "Are you sure you didn't forget anything on your list?",
+            "Your groceries and tasks are missing you.",
+            "Check your lists before heading to checkout.",
+            "All set with your cart, or is something still pending?",
+            "Your shared lists are waiting for your next move."
+        ),
 
         errorNombreListaVacio = "Name cannot be blank",
         errorUsuarioNoEncontrado = "User not found",
@@ -218,7 +309,24 @@ object TextosApp {
         errorCantidadMayorCero = "Quantity must be greater than 0",
         errorPrecioNegativo = "Price cannot be negative",
         errorCamposLoginObligatorios = "Email and password are required",
-        errorTodosCamposObligatorios = "All fields are required"
+        errorTodosCamposObligatorios = "All fields are required",
+        errorNombreUsuarioVacio = "Username cannot be empty",
+        errorActualizarNombre = "Could not update username",
+        errorUsuarioNoExisteCorreo = "No user exists with that email",
+        errorUsuarioYaEnLista = "That user is already in the list",
+        errorServidorCompartir = "Server error while sharing the list",
+        errorConexionServidor = "Error connecting to the server",
+        errorListaNoValida = "The list is not valid",
+        errorNombreTareaVacio = "Task name cannot be empty",
+        errorServidorValorInvalido = "The server did not return a valid value",
+        errorIniciarSesion = "Error logging in",
+        errorUsuarioClaveIncorrectos = "Incorrect email or password",
+        errorCorreoYaRegistrado = "Email is already registered",
+        errorCrearCuenta = "Could not create account",
+
+        anadirImagenOpcional = "Add image (optional)",
+        cambiarImagen = "Change image",
+        quitarImagen = "Remove"
     )
 
     fun get(codigoIdioma: String): Texts = if (codigoIdioma == "en") en else es
