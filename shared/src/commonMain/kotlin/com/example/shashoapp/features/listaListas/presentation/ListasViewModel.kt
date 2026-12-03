@@ -47,6 +47,11 @@ class ListasViewModel (
             }
             is ListasAction.GuardarLista -> { guardarLista(action.nombre, action.tipo, action.imagenBytes) }
             is ListasAction.EliminarLista -> {eliminarLista(action.idLista)}
+
+
+            is ListasAction.AbrirEditarLista -> {_state.update { it.copy(listaEditar = action.lista)}}
+            is ListasAction.CerrarEditarLista -> {_state.update { it.copy(listaEditar = null)}}
+
         }
 
     }

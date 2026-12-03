@@ -35,13 +35,15 @@ import com.example.shashoapp.core.AppPreferences
 import com.example.shashoapp.core.TextosApp
 import com.example.shashoapp.core.aImageBitmap
 import com.example.shashoapp.features.listaListas.domain.model.Lista
+import androidx.compose.foundation.combinedClickable
 
 @Composable
 fun ListaItem(
     lista: Lista,
     onClick: () -> Unit,
     onEliminar: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLongClick: () -> Unit = {} //NUEVO PARA EDITAR LISTAS
 ) {
     val idioma by AppPreferences.idioma.collectAsStateWithLifecycle()
     val textos = TextosApp.get(idioma)
@@ -54,8 +56,13 @@ fun ListaItem(
     }
 
     Card(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         elevation = CardDefaults.cardElevation(4.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
