@@ -212,6 +212,9 @@ fun ProductosScreen(
                                 },
                                 onEliminar = {
                                     onAction(ProductosAction.EliminarProducto(producto.id))
+                                },
+                                onLongClick = {
+                                    onAction(ProductosAction.AbrirEditarProducto(producto))
                                 }
                             )
                         }
@@ -252,6 +255,17 @@ fun ProductosScreen(
                             nombre, tipo, cantidad, precio, tienda, imagenBytes
                         )
                     )
+                }
+            )
+        }
+
+        //SECCION 7.5 EDITAR PRODUCTO
+        if (state.productoEditar != null) {
+            EditarProducto(
+                producto = state.productoEditar,
+                onDismissRequest = { onAction(ProductosAction.CerrarEditarProducto) },
+                onGuardar = { _, _, _, _, _, _ ->
+                    onAction(ProductosAction.CerrarEditarProducto)
                 }
             )
         }

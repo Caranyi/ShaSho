@@ -60,6 +60,10 @@ class ProductosViewModel(
             is ProductosAction.GuardarProducto -> {guardarProducto(action)}
             is ProductosAction.EliminarProducto -> eliminarProducto(action.idProducto)
 
+
+            is ProductosAction.AbrirEditarProducto -> _state.update{it.copy(productoEditar = action.producto)}
+            is ProductosAction.CerrarEditarProducto -> _state.update { it.copy(productoEditar = null) }
+
         }
     }
 

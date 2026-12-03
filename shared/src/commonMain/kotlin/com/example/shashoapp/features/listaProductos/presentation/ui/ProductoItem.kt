@@ -39,6 +39,8 @@ import com.example.shashoapp.core.TextosApp
 import com.example.shashoapp.core.aImageBitmap
 import com.example.shashoapp.features.listaProductos.domain.model.Producto
 
+import androidx.compose.foundation.combinedClickable
+
 @Composable
 fun ProductoItem(
     producto: Producto,
@@ -53,7 +55,8 @@ fun ProductoItem(
     ensenyaCantidad: Boolean = true,
     incrementarCantidad: () -> Unit,
     decrementarCantidad: () -> Unit,
-    onEliminar: () -> Unit
+    onEliminar: () -> Unit,
+    onLongClick: () -> Unit = {}
 ) {
     val idioma by AppPreferences.idioma.collectAsStateWithLifecycle()
     val textos = TextosApp.get(idioma)
@@ -67,8 +70,12 @@ fun ProductoItem(
     }
 
     Card(
-        onClick = onCardClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = onCardClick,
+                onLongClick = onLongClick
+            ),
         border = BorderStroke(borderWith, borderColor),
         elevation = CardDefaults.cardElevation(elevation),
         colors = CardDefaults.cardColors(containerColor = containerColor)
