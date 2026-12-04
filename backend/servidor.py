@@ -305,6 +305,47 @@ def eliminar_lista_db():
     exito = eliminar_lista(id_lista)
     return "true" if exito else "false"
 
+
+#EDITAR LISTA ******************************************************************************************************
+
+def editar_lista(id_lista, nombre, imagen=None):
+    con = psycopg2.connect(**DB_CONFIG)
+    try:
+        with con.cursor() as cur:
+            cur.execute(
+                "UPDATE lista "
+                "SET nombre = %s, imagen = %s "
+                "WHERE id = %s",
+                (nombre, imagen, id_lista),
+            )
+            filas = cur.rowcount
+        con.commit()
+        if filas > 0:
+            return True
+        else:
+            return False
+    except Exception as e:
+        print("Error al editar la lista en el servidor", e)
+        return False
+    finally:
+        con.close()
+
+@app.post("/listas/editar")
+def editar_lista_db():
+    id_lista = request.form.get("idLista", type=int)
+    nombre = request.form.get("nombre", "").strip()
+    imagen = request.form.get("imagen", "").strip() or None
+
+    if not id_lista or id_lista <= 0 or not nombre:
+        return "false"
+
+    if editar_lista(id_lista, nombre, imagen):
+        return "true"
+    else:
+        return "false"
+
+
+
 #CREAR TAREAS ******************************************************************************************************
 def crear_tarea(id_lista, nombre, imagen=None):
     con = psycopg2.connect(**DB_CONFIG)
@@ -455,6 +496,60 @@ def eliminar_producto_db():
 
     exito = eliminar_producto(id_lista, id_producto)
     return "true" if exito else "false"
+
+
+
+
+# EDITAR PRODUCTO **************************************************************************************************
+
+def editar_producto(id_lista, id_producto, nombre, precio, tienda, tipo, cantidad, imagen=None):
+    con = psycopg2.connect(**DB_CONFIG)
+    try:
+        with con.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE producto
+                SET nombre = %s, precio = %s, tienda = %s, tipo = %s, cantidad = %s, imagen = %s
+                WHERE 
+                id = %s 
+                AND 
+                id_lista = %s
+                """,
+                (nombre, precio, tienda, tipo, cantidad, imagen, id_producto, id_lista),
+            )
+            filas = cur.rowcount
+        con.commit()
+        if filas > 0:
+            return True
+        else:
+            return False
+    except Exception as e:
+        print("Error al editar el producto en el servidor", e)
+        return False
+    finally:
+        con.close()
+
+@app.post("/productos/editar")
+def editar_producto_db():
+    id_lista = request.form.get("idLista", type=int)
+    id_producto = request.form.get("idProducto", type=int)
+    nombre = request.form.get("nombre", "").strip()
+    precio = request.form.get("precio", type=float, default=0.0)
+    tienda = request.form.get("tienda", "").strip()
+    tipo = request.form.get("tipo", "").strip()
+    cantidad = request.form.get("cantidad", type=int, default=1)
+    imagen = request.form.get("imagen", "").strip() or None
+
+    if not id_lista or id_lista <= 0 or not id_producto or id_producto <= 0 or not nombre or cantidad < 1 or precio < 0:
+        return "false"
+
+    if editar_producto(id_lista, id_producto, nombre, precio, tienda, tipo, cantidad, imagen):
+        return "true"
+    else:
+        return "false"
+
+
+
 
 
 # REGISTRAR USUARIO **************************************************************************************************
