@@ -119,6 +119,27 @@ fun ProductoItem(
                     text = producto.precioFormateado,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                //TIENDA
+                Text(
+                    text = producto.tienda,
+                    fontSize = 17.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                //TIPO
+                val textoTipo: String
+                if (producto.tipo == "alimentación") {
+                    textoTipo = textos.alimentacion
+                } else if (producto.tipo == "otros") {
+                    textoTipo = textos.otros
+                } else { //por si se meten otros tipos de productos
+                    textoTipo = producto.tipo
+                }
+
+                Text(
+                    text = textoTipo,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             if (ensenyaCantidad) {
