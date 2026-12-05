@@ -118,12 +118,15 @@ fun ListasScreen(
                 )
             }
 
-            if (state.listaEditar != null) {
+            val listaEditar = state.listaEditar
+
+            if (listaEditar != null) {
                 EditarLista(
-                    lista = state.listaEditar,
+                    lista = listaEditar,
                     onDismiss = { onAction(ListasAction.CerrarEditarLista) },
-                    onGuardar = { _, _ ->
-                        onAction(ListasAction.CerrarEditarLista)
+                    onGuardar = {
+                        nombre, imagenBytes ->
+                        onAction(ListasAction.GuardarCambiosLista(listaEditar.id, nombre, imagenBytes))
                     }
                 )
             }

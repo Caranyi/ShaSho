@@ -218,6 +218,28 @@ object ApiServidor {
         return respuesta.bodyAsText().trim() == "true"
     }
 
+    //EDITAR LISTA (LISTAREPOSITORYIMPL)
+    suspend fun editarLista(
+        idLista: Int,
+        nombre: String,
+        imagenBytes: ByteArray? = null
+    ): Boolean {
+        var imagenB64 = ""
+        if (imagenBytes != null) {
+            imagenB64 = Base64.encode(imagenBytes)
+        }
+        val respuesta = httpClient.submitForm(
+            url = "$baseUrl/listas/editar",
+            formParameters = parameters {
+                append("idLista", idLista.toString())
+                append("nombre", nombre)
+                append("imagen", imagenB64)
+            }
+        )
+        return respuesta.bodyAsText().trim() == "true"
+    }
+
+
     suspend fun crearProducto(
         idLista: Int,
         nombre: String,
@@ -248,6 +270,39 @@ object ApiServidor {
         val texto = respuesta.bodyAsText().trim()
         return texto.toIntOrNull() ?: -1
     }
+
+    //EDITAR PRODUCTO (PRODUCTOREPOSITORYIMPL)
+    suspend fun editarProducto(
+        idLista: Int,
+        idProducto: Int,
+        nombre: String,
+        precio: Double,
+        tienda: String,
+        tipo: String,
+        cantidad: Int,
+        imagenBytes: ByteArray? = null
+    ): Boolean {
+        var imagenB64 = ""
+        if (imagenBytes != null) {
+            imagenB64 = Base64.encode(imagenBytes)
+        }
+        val respuesta = httpClient.submitForm(
+            url = "$baseUrl/productos/editar",
+            formParameters = parameters {
+                append("idLista", idLista.toString())
+                append("idProducto", idProducto.toString())
+                append("nombre", nombre)
+                append("precio", precio.toString())
+                append("tienda", tienda)
+                append("tipo", tipo)
+                append("cantidad", cantidad.toString())
+                append("imagen", imagenB64)
+            }
+        )
+        return respuesta.bodyAsText().trim() == "true"
+    }
+
+
 
     suspend fun eliminarProducto(idLista: Int, idProducto: Int): Boolean {
         val respuesta = httpClient.submitForm(

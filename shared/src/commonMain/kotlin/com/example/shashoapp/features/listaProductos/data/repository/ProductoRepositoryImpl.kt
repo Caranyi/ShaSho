@@ -216,4 +216,65 @@ class ProductoRepositoryImpl : ProductoRepository {
         }
     }
 
+
+    override suspend fun editarProducto(
+        idLista: Int,
+        idProducto: Int,
+        nombre: String,
+        tipo: String,
+        cantidad: Int,
+        precio: Double,
+        tienda: String,
+        imagenBytes: ByteArray?
+    ) {
+        //ONLINE
+        if (EstadoConexion.getConexion() && idProducto > 0) {
+            try {
+                ApiServidor.editarProducto(
+                    idLista, idProducto, nombre, precio, tienda, tipo, cantidad, imagenBytes
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+
+            }
+        }
+
+        //OFFINE Y ONLINE
+        var imagenTexto = ""
+        if (imagenBytes != null) {
+            imagenTexto = kotlin.io.encoding.Base64.encode(imagenBytes)
+        }
+
+        mutexPendientes.withLock {
+            val archivo: String
+            if (idProducto < 0) {
+                archivo = productosPendientes(idLista)
+            } else {
+                archivo = "productos_$idLista.json"
+            }
+
+            val productos = Json.decodeFromString<List<ProductoDto>>(leerArchivo(archivo) ?: "[]")
+
+            
+            val actualizados = productos.map { producto ->
+                if (producto.id == idProducto) {
+                    producto.copy(
+                        nombre = nombre,
+                        tipo = tipo,
+                        cantidad = cantidad,
+                        precio = precio,
+                        tienda = tienda,
+                        imagen = imagenTexto
+                    )
+                } else {
+                    producto
+                }
+            }
+
+            guardarArchivo(archivo, Json.encodeToString(actualizados))
+        }
+    }
+
+
 }

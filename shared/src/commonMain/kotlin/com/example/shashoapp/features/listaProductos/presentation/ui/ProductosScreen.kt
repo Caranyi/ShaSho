@@ -260,12 +260,16 @@ fun ProductosScreen(
         }
 
         //SECCION 7.5 EDITAR PRODUCTO
-        if (state.productoEditar != null) {
+        val productoEditar = state.productoEditar
+        if (productoEditar != null) {
             EditarProducto(
-                producto = state.productoEditar,
+                producto = productoEditar,
                 onDismissRequest = { onAction(ProductosAction.CerrarEditarProducto) },
-                onGuardar = { _, _, _, _, _, _ ->
-                    onAction(ProductosAction.CerrarEditarProducto)
+                onGuardar = { nombre, tipo, cantidad, precio, tienda, imagenBytes ->
+                    onAction(ProductosAction.GuardarCambiosProducto(
+                            productoEditar.id, nombre, tipo, cantidad, precio, tienda, imagenBytes
+                        )
+                    )
                 }
             )
         }

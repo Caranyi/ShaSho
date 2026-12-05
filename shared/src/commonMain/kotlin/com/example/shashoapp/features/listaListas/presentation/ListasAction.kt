@@ -19,4 +19,6 @@ sealed interface ListasAction {
     data class AbrirEditarLista(val lista: Lista) : ListasAction
     data object CerrarEditarLista : ListasAction
 
+    data class GuardarCambiosLista(val idLista: Int, val nombre: String, val imagenBytes: ByteArray? = null) : ListasAction
+
 }

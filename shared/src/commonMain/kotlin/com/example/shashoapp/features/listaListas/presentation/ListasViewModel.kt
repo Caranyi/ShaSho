@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.example.shashoapp.features.listaProductos.domain.usecase.GetProductosListaUseCase
+import com.example.shashoapp.features.listaListas.domain.usecase.EditarListaUseCase
 
 class ListasViewModel (
     private val compartirListaUseCase: CompartirListaUseCase,
@@ -24,7 +25,8 @@ class ListasViewModel (
     private val crearListaUseCase: CrearListaUseCase,
     private val sincronizarListasUseCase: SincronizarListasUseCase,
     private val getProductosListaUseCase: GetProductosListaUseCase,
-    private val eliminarListaUseCase: EliminarListaUseCase
+    private val eliminarListaUseCase: EliminarListaUseCase,
+    private val editarListaUseCase: EditarListaUseCase
 
 ): ViewModel(){
     private val _state = MutableStateFlow(ListasState())
@@ -49,8 +51,10 @@ class ListasViewModel (
             is ListasAction.EliminarLista -> {eliminarLista(action.idLista)}
 
 
+
             is ListasAction.AbrirEditarLista -> {_state.update { it.copy(listaEditar = action.lista)}}
             is ListasAction.CerrarEditarLista -> {_state.update { it.copy(listaEditar = null)}}
+            is ListasAction.GuardarCambiosLista -> {guardarCambiosLista(action.idLista, action.nombre, action.imagenBytes)}
 
         }
 
@@ -76,6 +80,21 @@ class ListasViewModel (
                 estadoActual.copy(
                     listas = estadoActual.listas.filterNot{it.id == idLista}
                 )
+            }
+        }
+    }
+
+    private fun guardarCambiosLista(idLista: Int, nombre: String, imagenBytes: ByteArray?) {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+            try {
+                editarListaUseCase(idLista, nombre, imagenBytes)
+                val listas = getListasUseCase(idUsuario)
+                _state.update { it.copy(listas = listas, isLoading = false, listaEditar = null) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(isLoading = false) }
             }
         }
     }

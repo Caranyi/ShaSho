@@ -228,6 +228,57 @@ class ListaRepositoryImpl : ListaRepository{
 
     }
 
+    //EDITAR LISTA
+    override suspend fun editarLista(idLista: Int, nombre: String, imagenBytes: ByteArray?) {
+        val textos = TextosApp.get(AppPreferences.idioma.value)
+        if (!nombre.isNotBlank()) {
+            throw IllegalArgumentException(textos.errorNombreListaVacio)
+        }
+
+        //coger el idusuario
+        val usuario = SesionUsuario.getIdUsuario() ?: -1
+
+        //ONLINE
+        if (EstadoConexion.getConexion() && idLista > 0) {
+            try {
+                ApiServidor.editarLista(idLista, nombre.trim(), imagenBytes)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+
+            }
+        }
+
+        //OFFLINE Y ONLINE
+        var imagenTexto = ""
+        if (imagenBytes != null) {
+            imagenTexto = kotlin.io.encoding.Base64.encode(imagenBytes)
+        }
+
+        mutexPendientes.withLock {
+            val archivo: String
+            if (idLista > 0) {
+                archivo = archivo_listas(usuario)
+            } else {
+                archivo = listasPendientes(usuario)
+            }
+
+            val listas = Json.decodeFromString<List<ListaDto>>(leerArchivo(archivo) ?: "[]")
+
+            val actualizadas = listas.map { lista ->
+                if (lista.id == idLista) {
+                    lista.copy(nombre = nombre.trim(), imagen = imagenTexto)
+                } else {
+                    lista
+                }
+            }
+
+            guardarArchivo(archivo, Json.encodeToString(actualizadas))
+        }
+    }
+
+
+
 
 
 }
