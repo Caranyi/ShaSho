@@ -25,4 +25,19 @@ sealed interface ProductosAction{
     ) : ProductosAction
 
     data class EliminarProducto(val idProducto: Int) : ProductosAction
+
+    data class AbrirEditarProducto(val producto: Producto) : ProductosAction
+    data object CerrarEditarProducto : ProductosAction
+
+
+    data class GuardarCambiosProducto(
+        val idProducto: Int,
+        val nombre: String,
+        val tipo: String,
+        val cantidad: Int,
+        val precio: Double,
+        val tienda: String,
+        val imagenBytes: ByteArray? = null
+    ) : ProductosAction
+
 }

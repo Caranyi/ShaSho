@@ -105,7 +105,8 @@ fun ListasScreen(
                         ListaItem(
                             lista = lista,
                             onClick = { onAction(ListasAction.OnListaClick(lista)) },
-                            onEliminar = { onAction(ListasAction.EliminarLista(lista.id)) }
+                            onEliminar = { onAction(ListasAction.EliminarLista(lista.id)) },
+                            onLongClick = { onAction(ListasAction.AbrirEditarLista(lista)) }
                         )
                     }
                     item {
@@ -138,6 +139,19 @@ fun ListasScreen(
                 onDismiss = { onAction(ListasAction.CerrarCrearLista) },
                 onGuardar = { nombre, tipo, imagenBytes ->
                     onAction(ListasAction.GuardarLista(nombre, tipo, imagenBytes))
+                }
+            )
+        }
+
+        val listaEditar = state.listaEditar
+
+        if (listaEditar != null) {
+            EditarLista(
+                lista = listaEditar,
+                onDismiss = { onAction(ListasAction.CerrarEditarLista) },
+                onGuardar = {
+                        nombre, imagenBytes ->
+                    onAction(ListasAction.GuardarCambiosLista(listaEditar.id, nombre, imagenBytes))
                 }
             )
         }

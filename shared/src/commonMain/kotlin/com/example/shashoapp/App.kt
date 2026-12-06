@@ -137,6 +137,7 @@ fun App(
                         crearListaUseCase = appContainer.crearListaUseCase,
                         getProductosListaUseCase = appContainer.getProductosListaUseCase,
                         eliminarListaUseCase = appContainer.eliminarListaUseCase,
+                        editarListaUseCase = appContainer.editarListaUseCase,
                         idUsuario = idUsuario
                     )
                 }
@@ -170,6 +171,7 @@ fun App(
                         actualizarMarcadosUseCase = appContainer.actualizarMarcadosUseCase,
                         eliminarProductoUseCase = appContainer.eliminarProductoUseCase,
                         actualizaCantidadesUseCase = appContainer.actualizaCantidadesUseCase,
+                        editarProductoUseCase = appContainer.editarProductoUseCase,
                         idLista = route.id
                     )
                 }

@@ -28,6 +28,10 @@ import com.example.shashoapp.features.listaTareas.domain.usecase.ActualizarTarea
 import com.example.shashoapp.features.listaTareas.domain.usecase.CrearTareaUseCase
 import com.example.shashoapp.features.listaTareas.domain.usecase.EliminarTareaUseCase
 import com.example.shashoapp.features.listaTareas.domain.usecase.GetTareasUseCase
+import com.example.shashoapp.features.listaListas.domain.usecase.EditarListaUseCase
+import com.example.shashoapp.features.listaProductos.domain.usecase.EditarProductoUseCase
+
+
 
 interface AppContainer {
     val getProductosListaUseCase: GetProductosListaUseCase
@@ -52,6 +56,9 @@ interface AppContainer {
     val actualizarTareaCompletadaUseCase: ActualizarTareaCompletadaUseCase
 
     val eliminarTareaUseCase: EliminarTareaUseCase
+    //editar producto y lista
+    val editarListaUseCase: EditarListaUseCase
+    val editarProductoUseCase: EditarProductoUseCase
 }
 
 class DefaultAppContainer : AppContainer {
@@ -150,4 +157,13 @@ class DefaultAppContainer : AppContainer {
     override val eliminarTareaUseCase: EliminarTareaUseCase by lazy {
         EliminarTareaUseCase(tareaRepository)
     }
+
+    override val editarListaUseCase: EditarListaUseCase by lazy {
+        EditarListaUseCase(listaRepository)
+    }
+
+    override val editarProductoUseCase: EditarProductoUseCase by lazy {
+        EditarProductoUseCase(productoRepository)
+    }
+
 }

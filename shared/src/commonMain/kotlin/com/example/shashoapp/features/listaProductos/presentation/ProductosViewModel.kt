@@ -18,6 +18,8 @@ import com.example.shashoapp.features.listaProductos.domain.usecase.ActualizarMa
 import com.example.shashoapp.features.listaProductos.domain.usecase.CrearProductosUseCase
 import com.example.shashoapp.features.listaProductos.domain.usecase.EliminarProductoUseCase
 import kotlin.coroutines.cancellation.CancellationException
+import com.example.shashoapp.features.listaProductos.domain.usecase.EditarProductoUseCase
+
 
 
 class ProductosViewModel(
@@ -27,7 +29,8 @@ class ProductosViewModel(
     private val crearProductosUseCase: CrearProductosUseCase,
     private val actualizarMarcadosUseCase: ActualizarMarcadosUseCase,
     private val eliminarProductoUseCase: EliminarProductoUseCase,
-    private val actualizaCantidadesUseCase: ActualizaCantidadesUseCase
+    private val actualizaCantidadesUseCase: ActualizaCantidadesUseCase,
+    private val editarProductoUseCase: EditarProductoUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProductosState())
@@ -59,6 +62,12 @@ class ProductosViewModel(
 
             is ProductosAction.GuardarProducto -> {guardarProducto(action)}
             is ProductosAction.EliminarProducto -> eliminarProducto(action.idProducto)
+
+
+            is ProductosAction.AbrirEditarProducto -> _state.update{it.copy(productoEditar = action.producto)}
+            is ProductosAction.CerrarEditarProducto -> _state.update { it.copy(productoEditar = null) }
+
+            is ProductosAction.GuardarCambiosProducto -> guardarCambiosProducto(action)
 
         }
     }
@@ -236,4 +245,34 @@ class ProductosViewModel(
             }
         }
     }
+
+    private fun guardarCambiosProducto(
+        producto: ProductosAction.GuardarCambiosProducto
+    ){
+        viewModelScope.launch {
+            try {
+                editarProductoUseCase(
+                    idLista = idLista,
+                    idProducto = producto.idProducto,
+                    nombre = producto.nombre,
+                    tipo = producto.tipo,
+                    cantidad = producto.cantidad,
+                    precio = producto.precio,
+                    tienda = producto.tienda,
+                    imagenBytes = producto.imagenBytes
+                )
+
+                val productos = getProductosListaUseCase(idLista)
+
+                _state.update { it.copy(productosLista = productos, productoEditar = null) }
+            } catch (e: CancellationException){
+                throw e
+            } catch (e: Exception){
+                println("Error al editar el producto: ${e.message}")
+            }
+        }
+    }
+
+
+
 }

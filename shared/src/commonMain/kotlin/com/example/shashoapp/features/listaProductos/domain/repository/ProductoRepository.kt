@@ -35,4 +35,17 @@ interface ProductoRepository {
         idLista: Int,
         idProducto: Int
     )
+
+
+    suspend fun editarProducto(
+        idLista: Int,
+        idProducto: Int,
+        nombre: String,
+        tipo: String,
+        cantidad: Int,
+        precio: Double,
+        tienda: String,
+        imagenBytes: ByteArray? = null
+    )
+
 }
