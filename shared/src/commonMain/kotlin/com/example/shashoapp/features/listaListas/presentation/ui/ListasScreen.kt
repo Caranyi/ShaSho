@@ -11,15 +11,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -108,28 +114,46 @@ fun ListasScreen(
                     }
                 }
             }
+        }
+        // BOTÓN FLOTANTE AÑADIR LISTA
+        Button(
+            onClick = { onAction(ListasAction.AbrirCrearLista) },
+            shape = CircleShape,
+            contentPadding = PaddingValues(0.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF673AB7)),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(bottom = 24.dp, end = 16.dp)
+                .size(56.dp)
+        ) {
+            Text(
+                text = "+",
+                fontSize = 28.sp,
+                color = Color.White,
+                textAlign = TextAlign.Center
+            )
+        }
 
-            if (state.mostrarCrear) {
-                CrearLista(
-                    onDismiss = { onAction(ListasAction.CerrarCrearLista) },
-                    onGuardar = { nombre, tipo, imagenBytes ->
-                        onAction(ListasAction.GuardarLista(nombre, tipo, imagenBytes))
-                    }
-                )
-            }
+        if (state.mostrarCrear) {
+            CrearLista(
+                onDismiss = { onAction(ListasAction.CerrarCrearLista) },
+                onGuardar = { nombre, tipo, imagenBytes ->
+                    onAction(ListasAction.GuardarLista(nombre, tipo, imagenBytes))
+                }
+            )
+        }
 
-            val listaEditar = state.listaEditar
+        val listaEditar = state.listaEditar
 
-            if (listaEditar != null) {
-                EditarLista(
-                    lista = listaEditar,
-                    onDismiss = { onAction(ListasAction.CerrarEditarLista) },
-                    onGuardar = {
+        if (listaEditar != null) {
+            EditarLista(
+                lista = listaEditar,
+                onDismiss = { onAction(ListasAction.CerrarEditarLista) },
+                onGuardar = {
                         nombre, imagenBytes ->
-                        onAction(ListasAction.GuardarCambiosLista(listaEditar.id, nombre, imagenBytes))
-                    }
-                )
-            }
+                    onAction(ListasAction.GuardarCambiosLista(listaEditar.id, nombre, imagenBytes))
+                }
+            )
         }
     }
 }
