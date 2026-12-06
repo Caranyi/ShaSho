@@ -144,7 +144,6 @@ fun App(
 
                 MainScafold(
                     onInicio = { navController.popBackStack(Route.Home, false) },
-                    onCrear = { viewModel.onAction(ListasAction.AbrirCrearLista) },
                     onAjustes = { navController.navigate(Route.Ajustes) }
                 ) { inner ->
                     ListasScreenRoot(
@@ -178,8 +177,6 @@ fun App(
                 }
                 MainScafold(
                     onInicio = { navController.popBackStack(Route.Home, false) },
-                    onCrear = {},
-                    onAjustes = { navController.navigate(Route.Ajustes) }
                 ) { inner ->
                     ProductosScreenRoot(
                         viewModel = viewModel,
@@ -207,9 +204,7 @@ fun App(
                     )
                 }
                 MainScafold(
-                    onInicio = { navController.popBackStack(Route.Home, false) },
-                    onCrear = {},
-                    onAjustes = { navController.navigate(Route.Ajustes) }
+                    onInicio = { navController.popBackStack(Route.Home, false) }
                 ) { inner ->
                     TareasScreenRoot(
                         viewModel = viewModel,
@@ -261,9 +256,7 @@ fun App(
                 }
 
                 MainScafold(
-                    onInicio = { navController.popBackStack(Route.Home, false) },
-                    onCrear = {},
-                    onAjustes = { navController.navigate(Route.Ajustes) }
+                    onInicio = { navController.popBackStack(Route.Home, false) }
                 ) { inner ->
                     RepartoScreenRoot(
                         viewModel = viewModel,
@@ -278,9 +271,7 @@ fun App(
                 val viewModel = remember { AjustesViewModel(appContainer.actualizarNombreUsuarioUseCase) }
 
                 MainScafold(
-                    onInicio = { navController.popBackStack(Route.Home, false) },
-                    onCrear = {},
-                    onAjustes = { navController.navigate(Route.Ajustes) }
+                    onInicio = { navController.popBackStack(Route.Home, false) }
                 ) { inner ->
                     AjustesScreenRoot(
                         viewModel = viewModel,

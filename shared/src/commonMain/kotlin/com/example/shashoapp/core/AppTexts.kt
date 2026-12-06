@@ -81,6 +81,7 @@ data class Texts(
     val espanol: String,
     val ingles: String,
     val cerrarSesion: String,
+    val volverAlInicio: String,
 
     // para Notificación
     val notifTitulo: String,
@@ -188,6 +189,7 @@ object TextosApp {
         espanol = "Español",
         ingles = "English",
         cerrarSesion = "Cerrar sesión",
+        volverAlInicio = "Volver al Inicio",
 
         notifTitulo = "ShaSho",
         notifMensajes = listOf(
@@ -297,6 +299,7 @@ object TextosApp {
         espanol = "Español",
         ingles = "English",
         cerrarSesion = "Log out",
+        volverAlInicio = "Back to Home",
 
         notifTitulo = "ShaSho",
         notifMensajes = listOf(

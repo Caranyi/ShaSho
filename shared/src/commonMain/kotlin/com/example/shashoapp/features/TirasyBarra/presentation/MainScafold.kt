@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.shashoapp.core.AppPreferences
 import com.example.shashoapp.core.TextosApp
-import com.example.shashoapp.features.BarraNavegacion.presentation.ui.BarraNav
 import shashoapp.shared.generated.resources.Res
 import shashoapp.shared.generated.resources.addCircle
 import shashoapp.shared.generated.resources.home
@@ -25,44 +24,15 @@ import shashoapp.shared.generated.resources.settings
 @Composable
 fun MainScafold(
     onInicio: () -> Unit,
-    onCrear: () -> Unit,
-    onAjustes: () -> Unit,
+    onAjustes: (() -> Unit)? = null,
     content: @Composable (PaddingValues) -> Unit
 ) {
-    val idioma by AppPreferences.idioma.collectAsStateWithLifecycle()
-    val textos = TextosApp.get(idioma)
-
     Scaffold(
         topBar = {
-            Tira(onClickLogo = onInicio)
-        },
-        bottomBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(70.dp)
-                    .background(Color(0xFF673AB7)),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BarraNav(
-                    icon = Res.drawable.home,
-                    label = textos.inicio,
-                    onClick = onInicio
-                )
-
-                BarraNav(
-                    icon = Res.drawable.addCircle,
-                    label = textos.anadirLista,
-                    onClick = onCrear
-                )
-
-                BarraNav(
-                    icon = Res.drawable.settings,
-                    label = textos.ajustes,
-                    onClick = onAjustes
-                )
-            }
+            Tira(
+                onClickLogo = onInicio,
+                onAjustes = onAjustes
+            )
         }
     ) { innerPadding ->
         content(innerPadding)
