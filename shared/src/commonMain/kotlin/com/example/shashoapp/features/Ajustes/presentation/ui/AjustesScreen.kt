@@ -26,6 +26,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -53,6 +54,9 @@ import com.example.shashoapp.core.rememberSelectorImagenPerfil
 import com.example.shashoapp.features.Ajustes.presentation.AjustesAction
 import com.example.shashoapp.features.Ajustes.presentation.AjustesState
 import com.example.shashoapp.features.Ajustes.presentation.AjustesViewModel
+import org.jetbrains.compose.resources.painterResource
+import shashoapp.shared.generated.resources.Res
+import shashoapp.shared.generated.resources.arrowLeft
 
 @Composable
 fun AjustesScreenRoot(
@@ -109,6 +113,29 @@ fun AjustesScreen(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Flecha para volver al Inicio
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable { onIrHome() }
+                    .padding(vertical = 4.dp, horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.arrowLeft),
+                    contentDescription = textos.volverAlInicio,
+                    tint = textoPrincipal,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = textos.volverAlInicio,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = textoPrincipal
+                )
+            }
+
             Text(
                 text = textos.ajustes.uppercase(),
                 fontSize = 22.sp,
