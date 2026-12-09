@@ -29,6 +29,36 @@ class ListaRepositoryImpl : ListaRepository{
     //para subirlas luego al server
     private fun listasPendientes(idUsuario: Int) = "listas_pendientes_$idUsuario.json"
 
+    private fun listasEditadas(idUsuario: Int) = "listas_editadas_$idUsuario.json"
+
+    private suspend fun subirListasEditadas(usuario: Int) { //SUBIR LISTAS EDITADAS SIN CONEXION
+        mutexPendientes.withLock {
+            val archivo = listasEditadas(usuario)
+            val editadas = Json.decodeFromString<List<ListaDto>>(leerArchivo(archivo) ?: "[]")
+            if (editadas.isEmpty()) {
+                return@withLock
+            }
+
+            val restantes = mutableListOf<ListaDto>()
+            for (lista in editadas) {
+                try {
+                    var imagenBytes: ByteArray? = null
+                    if (lista.imagen.isNotBlank()) {
+                        imagenBytes = kotlin.io.encoding.Base64.decode(lista.imagen)
+                    }
+                    //si el servidor responde false (la lista ya no existe), se descarta
+                    ApiServidor.editarLista(lista.id, lista.nombre, imagenBytes)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    //sin red: se queda pendiente
+                    restantes.add(lista)
+                }
+            }
+            guardarArchivo(archivo, Json.encodeToString(restantes))
+        }
+    }
+
     override suspend fun getListas(idUsuario: Int?): List<Lista>{
 
         val usuario = idUsuario ?: return emptyList()
@@ -36,6 +66,9 @@ class ListaRepositoryImpl : ListaRepository{
 
         //ONLINE: actualiza el archivo con lo que diga el servidor
         if (EstadoConexion.getConexion()) {
+
+            subirListasEditadas(usuario)
+
             try {
                 val texto = ApiServidor.getListas(usuario)
                 guardarArchivo(archivo, texto)
@@ -238,10 +271,15 @@ class ListaRepositoryImpl : ListaRepository{
         //coger el idusuario
         val usuario = SesionUsuario.getIdUsuario() ?: -1
 
+        var subida = false
+
+
+
         //ONLINE
         if (EstadoConexion.getConexion() && idLista > 0) {
             try {
                 ApiServidor.editarLista(idLista, nombre.trim(), imagenBytes)
+                subida = true
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -274,6 +312,18 @@ class ListaRepositoryImpl : ListaRepository{
             }
 
             guardarArchivo(archivo, Json.encodeToString(actualizadas))
+
+
+            if (idLista > 0 && !subida) {
+                val editada = actualizadas.firstOrNull { it.id == idLista }
+                if (editada != null) {
+                    val archivoEditadas = listasEditadas(usuario)
+                    val editadas = Json.decodeFromString<List<ListaDto>>(leerArchivo(archivoEditadas) ?: "[]")
+                    //si ya estaba apuntada, se sustituye por la version nueva
+                    val nuevas = editadas.filterNot { it.id == idLista } + editada
+                    guardarArchivo(archivoEditadas, Json.encodeToString(nuevas))
+                }
+            }
         }
     }
 
