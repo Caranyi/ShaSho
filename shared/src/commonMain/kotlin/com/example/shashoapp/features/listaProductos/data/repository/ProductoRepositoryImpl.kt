@@ -27,50 +27,12 @@ class ProductoRepositoryImpl : ProductoRepository {
         if (idLista > 0) "productos_pendientes_$idLista.json"
         else "productos_pendientes_u${usuarioActual()}_l$idLista.json"
 
-    //PRODUCTOS QUE YA ESTAN EN LA BD
-    private fun productosEditados(idLista: Int): String = "productos_editados_$idLista.json"
-
-
-    private suspend fun subirProductosEditados(idLista: Int) {
-        mutexPendientes.withLock {
-            val archivo = productosEditados(idLista)
-            val editados = Json.decodeFromString<List<ProductoDto>>(leerArchivo(archivo) ?: "[]")
-            if (editados.isEmpty()) {
-                return@withLock
-            }
-
-            val restantes = mutableListOf<ProductoDto>()
-
-            for (producto in editados) {
-                try {
-                    var imagenBytes: ByteArray? = null
-                    if (producto.imagen.isNotBlank()){
-                        imagenBytes = kotlin.io.encoding.Base64.decode(producto.imagen)
-                    }
-                    //SI EL PRODUCTO YA NO EXISTE, SE ELIMINA
-                    ApiServidor.editarProducto(
-                        idLista, producto.id, producto.nombre, producto.precio,
-                        producto.tienda, producto.tipo, producto.cantidad, imagenBytes
-                    )
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    restantes.add(producto)
-                }
-            }
-
-            guardarArchivo(archivo, Json.encodeToString(restantes))
-        }
-    }
-
     // se va a pedir al servidor (modo online)
     override suspend fun getProductosDeLista(idLista: Int): List<Producto> {
         val archivo = "productos_$idLista.json"
 
         // ONLINE: actualiza el archivo con lo que tenga el servidor
         if (EstadoConexion.getConexion()) {
-            //SUBIR EDITADOS SIN CONEXION
-            subirProductosEditados(idLista)
             try {
                 val texto = ApiServidor.getProductos(idLista)
                 guardarArchivo(archivo, texto)
@@ -265,15 +227,12 @@ class ProductoRepositoryImpl : ProductoRepository {
         tienda: String,
         imagenBytes: ByteArray?
     ) {
-        var subida = false
-
         //ONLINE
         if (EstadoConexion.getConexion() && idProducto > 0) {
             try {
                 ApiServidor.editarProducto(
                     idLista, idProducto, nombre, precio, tienda, tipo, cantidad, imagenBytes
                 )
-                subida = true
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -314,17 +273,6 @@ class ProductoRepositoryImpl : ProductoRepository {
             }
 
             guardarArchivo(archivo, Json.encodeToString(actualizados))
-            
-            if (idProducto > 0 && !subida) {
-                val editado = actualizados.firstOrNull { it.id == idProducto }
-                if (editado != null) {
-                    val archivoEditados = productosEditados(idLista)
-                    val editados = Json.decodeFromString<List<ProductoDto>>(leerArchivo(archivoEditados) ?: "[]")
-                    //si ya estaba apuntado, se sustituye por la version nueva
-                    val nuevos = editados.filterNot { it.id == idProducto } + editado
-                    guardarArchivo(archivoEditados, Json.encodeToString(nuevos))
-                }
-            }
         }
     }
 
