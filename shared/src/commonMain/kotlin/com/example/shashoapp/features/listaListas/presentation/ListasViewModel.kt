@@ -100,16 +100,23 @@ class ListasViewModel (
     }
 
     private fun guardarLista(nombre: String, tipo: String, imagenBytes: ByteArray?) {
+        if (_state.value.guardandoLista) return
+
+        _state.update { it.copy(guardandoLista = true) }
+
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
             try {
                 crearListaUseCase(nombre, idUsuario, tipo, imagenBytes)
                 val listas = getListasUseCase(idUsuario)
-                _state.update { it.copy(listas = listas, isLoading = false, mostrarCrear = false) }
+                _state.update {
+                    it.copy(listas = listas, mostrarCrear = false)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(isLoading = false) }
+                _state.update { it.copy(guardandoLista = false) }
+            } finally {
+                _state.update { it.copy(guardandoLista = false) }
             }
         }
     }

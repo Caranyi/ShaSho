@@ -10,6 +10,8 @@ data class ProductosState(
     val mostrarCompartir: Boolean = false,
     val correoCompartir: String = "",
     val mensajeCompartir: String? = null,
-    val productoEditar: Producto? = null
+    val productoEditar: Producto? = null,
+
+    val guardandoProducto:Boolean = false
 
 )

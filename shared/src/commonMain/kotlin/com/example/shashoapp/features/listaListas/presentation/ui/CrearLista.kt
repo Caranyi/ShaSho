@@ -40,7 +40,8 @@ import com.example.shashoapp.core.rememberSelectorImagenPerfil
 @Composable
 fun CrearLista(
     onDismiss: () -> Unit,
-    onGuardar: (String, String, ByteArray?) -> Unit
+    onGuardar: (String, String, ByteArray?) -> Unit,
+    guardando: Boolean
 ) {
     val idioma by AppPreferences.idioma.collectAsStateWithLifecycle()
     val textos = TextosApp.get(idioma)
@@ -139,7 +140,7 @@ fun CrearLista(
         confirmButton = {
             TextButton(
                 onClick = { onGuardar(nombre, tipoSeleccionado, imagenBytes) },
-                enabled = nombre.isNotBlank() && tipoSeleccionado.isNotBlank()
+                enabled = nombre.isNotBlank() && tipoSeleccionado.isNotBlank() && !guardando
             ) {
                 Text(textos.guardar)
             }

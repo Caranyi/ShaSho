@@ -51,7 +51,9 @@ import com.example.shashoapp.core.rememberSelectorImagenPerfil
 @Composable
 fun CrearProducto (
     onDismissRequest: () -> Unit,
-    onGuardar: (String, String, Int, Double, String, ByteArray?) -> Unit
+    onGuardar: (String, String, Int, Double, String, ByteArray?) -> Unit,
+    guardando: Boolean
+
 ){
     val idioma by AppPreferences.idioma.collectAsStateWithLifecycle()
     val textos = TextosApp.get(idioma)
@@ -65,13 +67,14 @@ fun CrearProducto (
     var menuAbierto by rememberSaveable { mutableStateOf(false) }
 
     val tipos = listOf(
-        "alimentación" to textos.alimentacion,
-        "otros" to textos.otros
+        "Alimentación" to textos.alimentacion,
+        "Otros" to textos.otros
     )
 
     var imagenBytes by remember { mutableStateOf<ByteArray?>(null) }
     val abrirGaleria = rememberSelectorImagenPerfil { bytes -> imagenBytes = bytes }
     val bitmapPreview = remember(imagenBytes) { imagenBytes?.aImageBitmap() }
+
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -221,7 +224,7 @@ fun CrearProducto (
                     //si ninguno de los campos es inválido...
                     enabled = nombre.isNotBlank() &&
                         tipo.isNotBlank() && (cantidad.toIntOrNull() ?: 0) > 0
-                            && (precio.replace(',','.').toDoubleOrNull() ?: -1.0) >= 0.0
+                            && (precio.replace(',','.').toDoubleOrNull() ?: -1.0) >= 0.0 && !guardando
 
                 ){
                     Text(textos.anadir)

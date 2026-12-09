@@ -139,7 +139,8 @@ fun ListasScreen(
                 onDismiss = { onAction(ListasAction.CerrarCrearLista) },
                 onGuardar = { nombre, tipo, imagenBytes ->
                     onAction(ListasAction.GuardarLista(nombre, tipo, imagenBytes))
-                }
+                },
+                guardando = state.guardandoLista
             )
         }
 

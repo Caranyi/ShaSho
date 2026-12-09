@@ -255,7 +255,8 @@ fun ProductosScreen(
                             nombre, tipo, cantidad, precio, tienda, imagenBytes
                         )
                     )
-                }
+                },
+                guardando = state.guardandoProducto
             )
         }
 

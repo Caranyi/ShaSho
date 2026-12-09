@@ -76,6 +76,8 @@ class ProductosViewModel(
         producto: ProductosAction.GuardarProducto
     ){
        viewModelScope.launch {
+           _state.update {it.copy(guardandoProducto = true)}
+
            try {
                crearProductosUseCase(
                    idLista = idLista,
@@ -94,6 +96,8 @@ class ProductosViewModel(
                throw  e
            } catch (e: Exception){
                println ("Error")
+           } finally {
+               _state.update { it.copy(guardandoProducto = false) }
            }
        }
     }
