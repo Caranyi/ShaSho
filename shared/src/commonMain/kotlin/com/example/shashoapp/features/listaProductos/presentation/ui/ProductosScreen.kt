@@ -29,8 +29,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,6 +55,8 @@ import org.jetbrains.compose.resources.painterResource
 import shashoapp.shared.generated.resources.Res
 import shashoapp.shared.generated.resources.arrowLeft
 import shashoapp.shared.generated.resources.reparto
+import com.example.shashoapp.features.listaProductos.presentation.FiltroProductos
+import shashoapp.shared.generated.resources.filtro
 
 @Composable
 fun ProductosScreenRoot(
@@ -84,6 +91,41 @@ fun ProductosScreen(
 ) {
     val idioma by AppPreferences.idioma.collectAsStateWithLifecycle()
     val textos = TextosApp.get(idioma)
+
+    var filtroMenuAbierto by remember { mutableStateOf(false) }
+    var selectorTipoAbierto by remember { mutableStateOf(false) }
+    var selectorSupermercadoAbierto by remember { mutableStateOf(false) }
+
+    val productosVisibles = when (state.filtroActivo) {
+        FiltroProductos.TODOS -> state.productosLista
+
+        FiltroProductos.ALIMENTACION ->
+            state.productosLista.filter { it.tipo == "alimentación" }
+
+        FiltroProductos.OTROS ->
+            state.productosLista.filter { it.tipo == "otros" }
+
+        FiltroProductos.MERCADONA ->
+            state.productosLista.filter { it.tienda.lowercase() == "mercadona" }
+
+        FiltroProductos.CARREFOUR ->
+            state.productosLista.filter { it.tienda.lowercase() == "carrefour" }
+
+        FiltroProductos.LIDL ->
+            state.productosLista.filter { it.tienda.lowercase() == "lidl" }
+
+        FiltroProductos.ALDI ->
+            state.productosLista.filter { it.tienda.lowercase() == "aldi" }
+
+        FiltroProductos.DIA ->
+            state.productosLista.filter { it.tienda.lowercase() == "dia" }
+
+        FiltroProductos.PRECIO_ASCENDENTE ->
+            state.productosLista.sortedBy { it.precio }
+
+        FiltroProductos.PRECIO_DESCENDENTE ->
+            state.productosLista.sortedByDescending { it.precio }
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -161,6 +203,71 @@ fun ProductosScreen(
                             )
                         }
                     }
+
+                    Box {
+                        OutlinedButton(
+                            onClick = { filtroMenuAbierto = true },
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.filtro),
+                                contentDescription = textos.filtrarProductos,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+
+                        DropdownMenu(
+                            expanded = filtroMenuAbierto,
+                            onDismissRequest = { filtroMenuAbierto = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(textos.filtrarPorTipoProducto) },
+                                onClick = {
+                                    filtroMenuAbierto = false
+                                    selectorTipoAbierto = true
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text(textos.filtrarPorSupermercado) },
+                                onClick = {
+                                    filtroMenuAbierto = false
+                                    selectorSupermercadoAbierto = true
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text(textos.precioAscendente) },
+                                onClick = {
+                                    onAction(
+                                        ProductosAction.CambiarFiltro(FiltroProductos.PRECIO_ASCENDENTE)
+                                    )
+                                    filtroMenuAbierto = false
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text(textos.precioDescendente) },
+                                onClick = {
+                                    onAction(
+                                        ProductosAction.CambiarFiltro(FiltroProductos.PRECIO_DESCENDENTE)
+                                    )
+                                    filtroMenuAbierto = false
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text(textos.mostrarTodos) },
+                                onClick = {
+                                    onAction(ProductosAction.CambiarFiltro(FiltroProductos.TODOS))
+                                    filtroMenuAbierto = false
+                                }
+                            )
+                        }
+                    }
                 }
             }
 
@@ -184,6 +291,19 @@ fun ProductosScreen(
                             fontSize = 16.sp
                         )
                     }
+                } else if (productosVisibles.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 40.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = textos.sinProductosCoincidentes,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 16.sp
+                        )
+                    }
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -191,24 +311,24 @@ fun ProductosScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         itemsIndexed(
-                            items = state.productosLista,
-                            key = { i, prod -> "${prod.id}_$i" }
-                        ) { i, producto ->
+                            items = productosVisibles,
+                            key = { _, producto -> producto.id }
+                        ) { _, producto ->
                             ProductoItem(
                                 producto = producto,
                                 showCheckBox = true,
                                 ensenyaCantidad = true,
                                 onCardClick = {
-                                    onAction(ProductosAction.ToggleChecked(i))
+                                    onAction(ProductosAction.ToggleChecked(producto.id))
                                 },
                                 onCheckedChange = {
-                                    onAction(ProductosAction.ToggleChecked(i))
+                                    onAction(ProductosAction.ToggleChecked(producto.id))
                                 },
                                 incrementarCantidad = {
-                                    onAction(ProductosAction.IncrementarCantidad(i))
+                                    onAction(ProductosAction.IncrementarCantidad(producto.id))
                                 },
                                 decrementarCantidad = {
-                                    onAction(ProductosAction.DecrementarCantidad(i))
+                                    onAction(ProductosAction.DecrementarCantidad(producto.id))
                                 },
                                 onEliminar = {
                                     onAction(ProductosAction.EliminarProducto(producto.id))
@@ -224,6 +344,117 @@ fun ProductosScreen(
                     }
                 }
             }
+        }
+
+        //selectores de tipo para el filtrado
+        if (selectorTipoAbierto) {
+            AlertDialog(
+                onDismissRequest = { selectorTipoAbierto = false },
+                title = {
+                    Text(textos.filtrarPorTipoProducto)
+                },
+                text = {
+                    Column {
+                        TextButton(
+                            onClick = {
+                                onAction(
+                                    ProductosAction.CambiarFiltro(FiltroProductos.ALIMENTACION)
+                                )
+                                selectorTipoAbierto = false
+                            }
+                        ) {
+                            Text(textos.alimentacion)
+                        }
+
+                        TextButton(
+                            onClick = {
+                                onAction(
+                                    ProductosAction.CambiarFiltro(FiltroProductos.OTROS)
+                                )
+                                selectorTipoAbierto = false
+                            }
+                        ) {
+                            Text(textos.otros)
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { selectorTipoAbierto = false }) {
+                        Text(textos.cancelar)
+                    }
+                }
+            )
+        }
+
+        //selectores de supermercado para el filtro
+        if (selectorSupermercadoAbierto) {
+            AlertDialog(
+                onDismissRequest = { selectorSupermercadoAbierto = false },
+                title = {
+                    Text(textos.filtrarPorSupermercado)
+                },
+                text = {
+                    Column {
+                        TextButton(
+                            onClick = {
+                                onAction(
+                                    ProductosAction.CambiarFiltro(FiltroProductos.MERCADONA)
+                                )
+                                selectorSupermercadoAbierto = false
+                            }
+                        ) {
+                            Text("Mercadona")
+                        }
+
+                        TextButton(
+                            onClick = {
+                                onAction(
+                                    ProductosAction.CambiarFiltro(FiltroProductos.CARREFOUR)
+                                )
+                                selectorSupermercadoAbierto = false
+                            }
+                        ) {
+                            Text("Carrefour")
+                        }
+
+                        TextButton(
+                            onClick = {
+                                onAction(
+                                    ProductosAction.CambiarFiltro(FiltroProductos.LIDL)
+                                )
+                                selectorSupermercadoAbierto = false
+                            }
+                        ) {
+                            Text("Lidl")
+                        }
+
+                        TextButton(
+                            onClick = {
+                                onAction(
+                                    ProductosAction.CambiarFiltro(FiltroProductos.ALDI)
+                                )
+                                selectorSupermercadoAbierto = false
+                            }
+                        ) {
+                            Text("Aldi")
+                        }
+
+                        TextButton(
+                            onClick = {
+                                onAction(ProductosAction.CambiarFiltro(FiltroProductos.DIA))
+                                selectorSupermercadoAbierto = false
+                            }
+                        ) {
+                            Text("DIA")
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { selectorSupermercadoAbierto = false }) {
+                        Text(textos.cancelar)
+                    }
+                }
+            )
         }
 
         // SECCIÓN 6: BOTÓN FLOTANTE AÑADIR PRODUCTO

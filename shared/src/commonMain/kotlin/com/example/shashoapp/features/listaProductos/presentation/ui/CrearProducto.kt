@@ -67,8 +67,8 @@ fun CrearProducto (
     var menuAbierto by rememberSaveable { mutableStateOf(false) }
 
     val tipos = listOf(
-        "Alimentación" to textos.alimentacion,
-        "Otros" to textos.otros
+        "alimentación" to textos.alimentacion,
+        "otros" to textos.otros
     )
 
     var imagenBytes by remember { mutableStateOf<ByteArray?>(null) }

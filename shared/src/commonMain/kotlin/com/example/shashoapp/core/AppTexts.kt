@@ -65,6 +65,15 @@ data class Texts(
     val anterior: String,
     val precioTotal: String,
 
+    // para Filtrar
+    val filtrarProductos: String,
+    val filtrarPorTipoProducto: String,
+    val filtrarPorSupermercado: String,
+    val precioAscendente: String,
+    val precioDescendente: String,
+    val mostrarTodos: String,
+    val sinProductosCoincidentes: String,
+
     // para Reparto
     val repartoTitulo: String,
 
@@ -164,8 +173,8 @@ object TextosApp {
         editarProducto = "Editar producto",
         nombreProducto = "Nombre del producto",
         seleccionarTipo = "Seleccionar tipo",
-        alimentacion = "alimentación",
-        otros = "otros",
+        alimentacion = "Alimentación",
+        otros = "Otros",
         cantidad = "Cantidad",
         precio = "Precio",
         tienda = "Tienda",
@@ -174,6 +183,14 @@ object TextosApp {
         eliminarProductoTitulo = "Eliminar producto",
         anterior = "Anterior",
         precioTotal = "Total",
+
+        filtrarProductos = "Filtrar",
+        filtrarPorTipoProducto = "Por tipo de producto",
+        filtrarPorSupermercado = "Por supermercado",
+        precioAscendente = "Precio: menor a mayor",
+        precioDescendente = "Precio: mayor a menor",
+        mostrarTodos = "Mostrar todos",
+        sinProductosCoincidentes = "No hay productos que coincidan con este filtro.",
 
         repartoTitulo = "REPARTO",
 
@@ -274,8 +291,8 @@ object TextosApp {
         editarProducto = "Edit product",
         nombreProducto = "Product name",
         seleccionarTipo = "Select type",
-        alimentacion = "food",
-        otros = "others",
+        alimentacion = "Food",
+        otros = "Others",
         cantidad = "Quantity",
         precio = "Price",
         tienda = "Store",
@@ -284,6 +301,14 @@ object TextosApp {
         eliminarProductoTitulo = "Delete product",
         anterior = "Back",
         precioTotal = "Total",
+
+        filtrarProductos = "Filter",
+        filtrarPorTipoProducto = "By product type",
+        filtrarPorSupermercado = "By store",
+        precioAscendente = "Price: low to high",
+        precioDescendente = "Price: high to low",
+        mostrarTodos = "Show all",
+        sinProductosCoincidentes = "No products match this filter.",
 
         repartoTitulo = "SPLIT",
 

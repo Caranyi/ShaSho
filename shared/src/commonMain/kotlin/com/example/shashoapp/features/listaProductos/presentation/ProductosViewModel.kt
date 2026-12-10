@@ -45,9 +45,9 @@ class ProductosViewModel(
             ProductosAction.AbrirMenuCrear -> _state.update { it.copy(showCreateMenu = true) }
             ProductosAction.CerrarMenuCrear -> _state.update { it.copy(showCreateMenu = false) }
 
-            is ProductosAction.ToggleChecked -> toggleChecked(action.index)
-            is ProductosAction.IncrementarCantidad -> incrementarCantidad(action.index)
-            is ProductosAction.DecrementarCantidad -> decrementarCantidad(action.index)
+            is ProductosAction.ToggleChecked -> toggleChecked(action.idProducto)
+            is ProductosAction.IncrementarCantidad -> incrementarCantidad(action.idProducto)
+            is ProductosAction.DecrementarCantidad -> decrementarCantidad(action.idProducto)
             is ProductosAction.ConfirmarProductos -> confirmarProductos(action.nuevosProductos)
 
             //COMPARTIR LISTA
@@ -59,6 +59,8 @@ class ProductosViewModel(
                 it.copy(correoCompartir = action.correo, mensajeCompartir = null)
             }
             ProductosAction.ConfirmarCompartir -> confirmarCompartir()
+
+            is ProductosAction.CambiarFiltro -> _state.update{ it.copy(filtroActivo = action.filtro)}
 
             is ProductosAction.GuardarProducto -> {guardarProducto(action)}
             is ProductosAction.EliminarProducto -> eliminarProducto(action.idProducto)
@@ -111,36 +113,46 @@ class ProductosViewModel(
         }
     }
 
-    private fun toggleChecked(i: Int) {
-        val producto = _state.value.productosLista.getOrNull(i) ?: return
+    private fun toggleChecked(idProducto: Int) {
+        val producto = _state.value.productosLista
+            .firstOrNull { it.id == idProducto } ?: return
+
         val marcado = !producto.isChecked
         val usuarioActual = SesionUsuario.getIdUsuario()
 
         _state.update { actual ->
-            val lista = actual.productosLista.toMutableList()
-            if (i in lista.indices) {
-                lista[i] = lista[i].copy(
-                    isChecked = marcado,
-                    idUsuarioMark = if(marcado) usuarioActual else null
-                )
-            }
-            actual.copy(productosLista = lista)
+            actual.copy(
+                productosLista = actual.productosLista.map {
+                    if (it.id == idProducto) {
+                        it.copy(
+                            isChecked = marcado,
+                            idUsuarioMark = if (marcado) usuarioActual else null
+                        )
+                    } else {
+                        it
+                    }
+                }
+            )
         }
-
 
         viewModelScope.launch {
             try {
                 actualizarMarcadosUseCase(
-                    idLista, producto.id, marcado, if(marcado) usuarioActual else null
+                    idLista,
+                    idProducto,
+                    marcado,
+                    if (marcado) usuarioActual else null
                 )
-            } catch (e: CancellationException){
+            } catch (e: CancellationException) {
                 throw e
-            } catch(e: Exception){}
+            } catch (e: Exception) {
+            }
         }
     }
 
-    private fun incrementarCantidad(i: Int) {
-        val producto = _state.value.productosLista.getOrNull(i) ?: return
+    private fun incrementarCantidad(idProducto: Int) {
+        val producto = _state.value.productosLista
+            .firstOrNull { it.id == idProducto } ?: return
         val nuevaCantidad = producto.cantidad + 1
 
         _state.update { actual ->
@@ -203,8 +215,9 @@ class ProductosViewModel(
         }
     }
 
-    private fun decrementarCantidad(i: Int){
-        val producto = _state.value.productosLista.getOrNull(i) ?: return
+    private fun decrementarCantidad(idProducto: Int){
+        val producto = _state.value.productosLista
+            .firstOrNull { it.id == idProducto } ?: return
 
         if(producto.cantidad > 1){
             val nuevaCantidad = producto.cantidad - 1
